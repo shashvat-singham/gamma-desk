@@ -7,7 +7,7 @@ Ask your own AI where dealer gamma sits on NIFTY, Bitcoin, gold, the S&P 500 and
 ![The Gamma Desk page, with the chat under the headline](docs/page.jpg)
 
 Gamma Desk is a small Next.js site built with [AI Connect](https://github.com/tensorpass/aiconnect). Its chat runs
-on the visitor's own ChatGPT, Claude or Gemini account, so the site holds no AI key and pays for no answer. What the
+on the visitor's own AI account, so the site holds no AI key and pays for no answer. What the
 site brings is the data: it serves live gamma exposure (GEX) levels as four read only tools on an MCP server, and the
 visitor's model calls them from the page.
 

@@ -45,7 +45,7 @@ export default async function Home() {
         <h1>Ask your own AI where dealer gamma sits.</h1>
         <p>
           Live gamma exposure levels for Indian and US indices, gold, oil and coins. The chat below reads them through
-          this site&apos;s tools and answers on your ChatGPT, Claude or Gemini account, so this site holds no AI key
+          this site&apos;s tools and answers on your own AI account, so this site holds no AI key
           and pays for no answer.
         </p>
       </section>
