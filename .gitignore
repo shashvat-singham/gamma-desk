@@ -1,7 +1,10 @@
 node_modules/
 .next/
 next-env.d.ts
-.env.local
 .vercel/
 *.tsbuildinfo
 .DS_Store
+
+# Local settings and anything a host writes beside them. The example is the one file of the kind that is kept.
+.env*
+!.env.example
