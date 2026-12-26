@@ -1,0 +1,611 @@
+/* The page's own styles, on the --aic-* tokens of @tensorpass/aiconnect-react/styles.css, so the page and the chat
+   share their colours in light and dark. The colours of the gamma regimes and of each level are the page's own. */
+
+:root {
+  --gd-pos: #0a7d56;
+  --gd-pos-soft: rgba(16, 163, 113, 0.14);
+  --gd-neg: #c4321f;
+  --gd-neg-soft: rgba(220, 70, 50, 0.13);
+  --gd-call: #0a7d56;
+  --gd-put: #c4321f;
+  --gd-magnet: #b7791f;
+  --gd-flip: #b02a8a;
+  --gd-pain: #6d4bd8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --gd-pos: #3fd39b;
+    --gd-pos-soft: rgba(63, 211, 155, 0.16);
+    --gd-neg: #ff8a7a;
+    --gd-neg-soft: rgba(255, 138, 122, 0.16);
+    --gd-call: #3fd39b;
+    --gd-put: #ff8a7a;
+    --gd-magnet: #f0b955;
+    --gd-flip: #f07acb;
+    --gd-pain: #a892ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--aic-ground);
+  color: var(--aic-ink);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+}
+
+.gd {
+  display: grid;
+  /* A column that may shrink. The default one is as wide as its widest item, and a table of unbroken numbers would
+     make the page wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 36px;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 20px 72px;
+}
+
+.gd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.gd-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.gd-brand svg {
+  border-radius: 8px;
+}
+
+.gd-nav {
+  display: flex;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.gd-nav a {
+  color: var(--aic-muted);
+  text-decoration: none;
+}
+
+.gd-nav a:hover {
+  color: var(--aic-ink);
+}
+
+.gd-hero {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+  padding-top: 12px;
+}
+
+.gd-hero h1 {
+  margin: 0;
+  font-size: clamp(30px, 5vw, 46px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+}
+
+.gd-hero p {
+  margin: 0;
+  color: var(--aic-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.gd h2 {
+  margin: 0;
+  font-size: 20px;
+  letter-spacing: -0.01em;
+}
+
+/* The chat sits in the page's column and keeps the height AI Connect gives its inline form. */
+.gd-chat {
+  scroll-margin-top: 16px;
+}
+
+/* The chat is a part of the page, with the board under it. At the end of its conversation the wheel, or a finger,
+   goes on to move the page, where AI Connect holds the page still. */
+.gd-chat .aic-log,
+.gd-chat .aic-field-input {
+  overscroll-behavior: auto;
+}
+
+.gd-chat > .aic-module {
+  width: 100%;
+  max-width: none;
+}
+
+/* The cards the chat draws under an answer. */
+.gd-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.gd-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--aic-border);
+  border-radius: 16px;
+  background: var(--aic-surface);
+  color: var(--aic-ink);
+  font-size: 14px;
+}
+
+.gd-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gd-card header div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gd-card header strong {
+  font-size: 16px;
+}
+
+.gd-card header span:not(.gd-pill) {
+  overflow: hidden;
+  color: var(--aic-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gd-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.gd-positive {
+  background: var(--gd-pos-soft);
+  color: var(--gd-pos);
+}
+
+.gd-negative {
+  background: var(--gd-neg-soft);
+  color: var(--gd-neg);
+}
+
+.gd-rail {
+  position: relative;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--aic-ground);
+}
+
+.gd-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.gd-zone-neg {
+  background: var(--gd-neg-soft);
+}
+
+.gd-zone-pos {
+  background: var(--gd-pos-soft);
+}
+
+.gd-move {
+  position: absolute;
+  top: 9px;
+  bottom: 9px;
+  border: 1px dashed var(--aic-field-edge);
+  border-radius: 4px;
+}
+
+.gd-tick {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.gd-tick.gd-spot {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  color: var(--aic-ink);
+}
+
+.gd-call_wall {
+  color: var(--gd-call);
+}
+
+.gd-put_wall {
+  color: var(--gd-put);
+}
+
+.gd-magnet {
+  color: var(--gd-magnet);
+}
+
+.gd-zero_gamma_flip {
+  color: var(--gd-flip);
+}
+
+.gd-max_pain {
+  color: var(--gd-pain);
+}
+
+.gd-spot {
+  color: var(--aic-ink);
+}
+
+.gd-ladder {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-ladder li {
+  display: grid;
+  grid-template-columns: 10px 1fr auto 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px;
+  border-radius: 6px;
+}
+
+.gd-ladder-spot {
+  background: var(--aic-ground);
+}
+
+.gd-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.gd-ladder span {
+  color: var(--aic-ink);
+}
+
+.gd-ladder b {
+  font-weight: 600;
+}
+
+.gd-ladder em {
+  color: var(--aic-muted);
+  font-style: normal;
+  text-align: right;
+}
+
+.gd-card-foot {
+  margin: 0;
+  color: var(--aic-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The board. */
+.gd-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  scroll-margin-top: 16px;
+}
+
+.gd-board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gd-board-head p,
+.gd-empty {
+  margin: 0;
+  color: var(--aic-muted);
+  font-size: 14px;
+}
+
+.gd-market {
+  overflow-x: auto;
+  border: 1px solid var(--aic-border);
+  border-radius: 16px;
+  background: var(--aic-surface);
+}
+
+.gd-market table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gd-market caption {
+  padding: 14px 16px 6px;
+  color: var(--aic-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.gd-market th,
+.gd-market td {
+  padding: 10px 16px;
+  border-top: 1px solid var(--aic-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.gd-market thead th {
+  border-top: 0;
+  color: var(--aic-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.gd-market tbody th {
+  font-weight: 400;
+}
+
+.gd-market .gd-num {
+  text-align: right;
+}
+
+.gd-symbol {
+  display: block;
+  font-weight: 650;
+}
+
+.gd-name {
+  color: var(--aic-muted);
+  font-size: 13px;
+}
+
+.gd-delta {
+  display: block;
+  color: var(--aic-muted);
+  font-size: 12px;
+}
+
+.gd-ask {
+  width: 1%;
+}
+
+.gd-ask button {
+  padding: 6px 14px;
+  border: 1px solid var(--aic-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--aic-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.gd-ask button:hover {
+  border-color: var(--aic-ink);
+}
+
+.gd-ask button:focus-visible {
+  outline: 2px solid var(--aic-focus);
+  outline-offset: 2px;
+}
+
+.gd-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* How it works, and the foot. */
+.gd-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  scroll-margin-top: 16px;
+}
+
+.gd-how ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.gd-how li {
+  padding: 16px;
+  border: 1px solid var(--aic-border);
+  border-radius: 16px;
+  background: var(--aic-surface);
+  color: var(--aic-muted);
+  font-size: 14px;
+  line-height: 1.55;
+  counter-increment: step;
+}
+
+.gd-how li::before {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--aic-cyan);
+  font-size: 13px;
+  font-weight: 700;
+  content: '0' counter(step);
+}
+
+.gd-how strong {
+  color: var(--aic-ink);
+}
+
+.gd-how code {
+  font-family: var(--aic-mono);
+  font-size: 13px;
+}
+
+.gd-foot {
+  display: grid;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--aic-border);
+  color: var(--aic-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.gd-foot p {
+  margin: 0;
+}
+
+.gd-callback {
+  margin: 0;
+  padding: 40px 20px;
+  color: var(--aic-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .gd {
+    gap: 28px;
+    padding: 16px 14px 56px;
+  }
+
+  .gd-nav a:first-child {
+    display: none;
+  }
+
+  .gd-how ol {
+    grid-template-columns: 1fr;
+  }
+
+  .gd-wide {
+    display: none;
+  }
+
+  .gd-market th,
+  .gd-market td {
+    padding: 10px 12px;
+  }
+}
+
+.gd-short {
+  display: none;
+}
+
+/* A phone: the flip already says where spot is against it, so the spot's own column goes, a long name is cut and
+   each row fits the screen with its button. */
+@media (max-width: 480px) {
+  .gd-mid,
+  .gd-long {
+    display: none;
+  }
+
+  .gd-short {
+    display: inline;
+  }
+
+  .gd-market th,
+  .gd-market td {
+    padding: 10px 6px;
+  }
+
+  .gd-market th:first-child,
+  .gd-market caption {
+    padding-left: 12px;
+  }
+
+  .gd-market td:last-child {
+    padding-right: 12px;
+  }
+
+  .gd-symbol,
+  .gd-name {
+    display: block;
+    max-width: 92px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gd-ask button {
+    padding: 5px 10px;
+  }
+}
+
+/* The narrowest phones, 360 pixels wide: smaller text keeps the button of each row on the screen. */
+@media (max-width: 380px) {
+  .gd-market table {
+    font-size: 13px;
+  }
+
+  .gd-market th,
+  .gd-market td {
+    padding: 10px 4px;
+  }
+
+  .gd-symbol,
+  .gd-name {
+    max-width: 84px;
+  }
+
+  .gd-name,
+  .gd-delta {
+    font-size: 11px;
+  }
+
+  .gd-market .gd-pill {
+    padding: 2px 7px;
+    font-size: 11px;
+  }
+
+  .gd-ask button {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+}

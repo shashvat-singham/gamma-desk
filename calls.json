@@ -1,0 +1,12 @@
+[
+  { "tool": "search_instruments", "args": {}, "expect": "results" },
+  { "tool": "search_instruments", "args": { "query": "gold" }, "expect": "results" },
+  { "tool": "search_instruments", "args": { "market": "crypto", "regime": "negative" }, "expect": "results" },
+  { "tool": "search_instruments", "args": { "query": "tesla" }, "expect": "empty" },
+  { "tool": "get_gex_levels", "args": { "symbol": "NIFTY" }, "expect": "results" },
+  { "tool": "get_gex_levels", "args": { "symbol": "btc" }, "expect": "results" },
+  { "tool": "get_gex_levels", "args": { "symbol": "TSLA" }, "expect": "error" },
+  { "tool": "get_strike_gamma", "args": { "symbol": "SPY", "strikes_each_side": 12 }, "expect": "results" },
+  { "tool": "get_strike_gamma", "args": { "symbol": "SPY", "strikes_each_side": 40 }, "expect": "error" },
+  { "tool": "get_methodology", "args": {}, "expect": "results" }
+]
