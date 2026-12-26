@@ -1,14 +1,13 @@
-// The site's MCP server and the handling of one request to it. The server is stateless: each POST gets a new McpServer
-// and a new transport with no session id, and the transport answers it with an event stream. The four tools read
-// published measurements, so the server asks for no login, and each result is checked against the chat policy before
-// it leaves, since anyone can call the route without the page. The tools read the records and the time from a source,
-// which the route leaves as the live feed and the tests replace with a saved copy.
+// The site's MCP server and the handling of one request to it. The server is stateless: each POST gets a new McpServer,
+// and nothing is kept between two requests. The handler serves the 2026-07-28 revision of MCP, where a client lists
+// the tools and calls one in a request each, and still answers the handshake of the 2025 revisions for the clients
+// that speak those. The four tools read published measurements, so the server asks for no login, and each result is
+// checked against the chat policy before it leaves, since anyone can call the route without the page. The tools read
+// the records and the time from a source, which the route leaves as the live feed and the tests replace with a saved
+// copy.
 // The imports are relative, with their extensions, so `npm test` can load this file in plain Node.
 
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import {
-  WebStandardStreamableHTTPServerTransport,
-} from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import { McpServer, createMcpHandler } from '@modelcontextprotocol/server';
 import { checkToolResult } from '@tensorpass/aiconnect/guards';
 import { z } from 'zod';
 import { chatPolicy } from './chatPolicy.ts';
@@ -18,12 +17,13 @@ import {
 } from './gex.ts';
 import type { GexRecord } from './gex.ts';
 
-// A JSON-RPC call to one tool is far below 16 KB. The transport counts the bytes as it reads them, whatever length
+// A JSON-RPC call to one tool is far below 16 KB. The handler counts the bytes as it reads them, whatever length
 // the request declares.
 const MAX_BODY_BYTES = 16_384;
 const MAX_SYMBOL = 20;
 const MAX_QUERY = 40;
 const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
+const SAME_FOR_ALL = { ttlMs: 600_000, cacheScope: 'public' } as const;
 
 // Where the tools read the records and the time from. The tests give a saved copy of the feed and a fixed time.
 export interface GexSource {
@@ -47,7 +47,11 @@ const SYMBOL = z.string().trim().min(1).max(MAX_SYMBOL)
   .describe('The instrument\'s symbol as search_instruments gives it, such as NIFTY, BTC or SPY.');
 
 export function gexServer(source: GexSource = liveSource): McpServer {
-  const server = new McpServer({ name: 'gamma-desk', version: '0.1.0' });
+  // The tools change only when the site is deployed, so a client may keep what it read of them for ten minutes and
+  // ask its next questions with one request for each tool it calls.
+  const server = new McpServer({ name: 'gamma-desk', version: '0.1.0' }, {
+    cacheHints: { 'server/discover': SAME_FOR_ALL, 'tools/list': SAME_FOR_ALL },
+  });
 
   // One record, or the refusal the model reads when the feed is down or the symbol is not measured.
   async function recordFor(symbol: string) {
@@ -131,13 +135,14 @@ export function gexServer(source: GexSource = liveSource): McpServer {
   return server;
 }
 
-// One POST through a new server and transport, which a test calls with its own source.
-export async function answer(request: Request, source: GexSource = liveSource): Promise<Response> {
-  // enableJsonResponse stays out: with it the transport drops a call's progress notifications.
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    maxRequestBodySize: MAX_BODY_BYTES,
-  });
-  await gexServer(source).connect(transport);
-  return transport.handleRequest(request);
+// The handler of a source: a new server for each request it answers.
+export function gexHandler(source: GexSource = liveSource) {
+  return createMcpHandler(() => gexServer(source), { maxRequestBodySize: MAX_BODY_BYTES });
+}
+
+const live = gexHandler();
+
+// One POST, answered from the live feed, or from the source a test gives.
+export function answer(request: Request, source?: GexSource): Promise<Response> {
+  return (source ? gexHandler(source) : live).fetch(request);
 }

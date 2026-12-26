@@ -65,12 +65,16 @@ A few choices behind them:
 - **Measurements, not advice.** The chat's instructions and its guard policy ([lib/chatPolicy.ts](lib/chatPolicy.ts))
   keep it to what the levels say about dealer hedging. It gives no entry, target or position size.
 - **A bounded cost.** The route answers 40 requests a minute for each visitor address and 5,000 in 24 hours in all,
-  and reads the feed once in five minutes however many questions arrive. A first question takes about six requests
-  to the route, and each later one a request for each tool the model calls.
+  and reads the feed once in five minutes however many questions arrive.
+- **Three requests for a first question.** The server speaks the 2026-07-28 revision of MCP through
+  `createMcpHandler` of `@modelcontextprotocol/server`, so the chat finds the server, lists its tools and calls one
+  in a request each, none refused. The tool list carries a ten minute cache hint, and each later question costs one
+  request for each tool the model calls. A test counts them ([lib/mcpServer.test.ts](lib/mcpServer.test.ts)).
 
 ## Use the MCP server from another client
 
-The server speaks Streamable HTTP and needs no sign in, so any MCP client can add it:
+The server speaks Streamable HTTP, answers clients of the 2025 revisions of MCP as well, and needs no sign in, so
+any MCP client can add it:
 
 ```
 https://alephix-gamma-desk.vercel.app/api/mcp

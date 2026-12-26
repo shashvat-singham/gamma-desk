@@ -1,8 +1,8 @@
 // The site's MCP route, served on its own origin at /api/mcp, so the page's chat reaches it with no CORS setup. Each
 // visitor address gets 40 requests a minute and the route as a whole answers 5,000 in 24 hours, so its cost to the
 // host stays small whoever calls it. lib/mcpServer.ts answers the rest: a new stateless server for each POST, with the
-// four tools that read the GEX feed. A first question takes about six requests, each later one a request for each
-// tool the model calls.
+// four tools that read the GEX feed. A visitor's first question takes three requests, to find the server, to list
+// its tools and to call one, and each later question one request for each tool the model calls.
 
 import { answer } from '../../../lib/mcpServer.ts';
 import { createGate, tooManyRequests, visitorAddress } from '../../../lib/rateLimit.ts';

@@ -16,7 +16,7 @@
     "test": "node --test \"app/**/*.test.ts\" \"lib/**/*.test.ts\""
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@tensorpass/aiconnect": "^0.1.27",
     "@tensorpass/aiconnect-react": "^0.1.27",
     "next": "^16.5.3",

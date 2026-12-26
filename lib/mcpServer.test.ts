@@ -1,14 +1,14 @@
-// The MCP server as the page's McpToolSource meets it: each POST is answered on its own with an event stream and no
-// session, the list holds the four read only tools with bounded inputs, each tool answers from a saved copy of the
-// feed, and a symbol the site does not measure, an input out of bounds and a feed that is down each give the model an
-// error it can read.
+// The MCP server as the page's McpToolSource meets it: each POST is answered on its own with no session, the list
+// holds the four read only tools with bounded inputs, each tool answers from a saved copy of the feed, and a symbol
+// the site does not measure, an input out of bounds and a feed that is down each give the model an error it can read.
+// A client of the 2025 revisions is answered too, which the requests written by hand here are.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { McpToolSource } from '@tensorpass/aiconnect';
 import sample from './fixtures/gex.sample.json' with { type: 'json' };
 import { recordsOf } from './gex.ts';
-import { answer } from './mcpServer.ts';
+import { answer, gexHandler } from './mcpServer.ts';
 import type { GexSource } from './mcpServer.ts';
 
 const MCP_URL = 'http://localhost:3000/api/mcp';
@@ -127,10 +127,18 @@ test('a feed that is down gives each tool an error, and the methodology still an
   assert.equal((await call('get_methodology', {}, down)).isError, false);
 });
 
-test('the McpToolSource the chat builds lists the tools and calls them through the server', async () => {
+test('the McpToolSource the chat builds lists the tools and calls one in three requests, none refused', async () => {
+  const seen: string[] = [];
+  const handler = gexHandler(saved);
   const tools = new McpToolSource(MCP_URL, 'test', {
     // The server's handler stands in for the network, so the test needs no server.
-    fetch: (url, init) => answer(new Request(url, init), saved),
+    fetch: async (url, init) => {
+      const request = new Request(url, init);
+      const body = await request.clone().text();
+      const response = await handler.fetch(request);
+      seen.push(`${request.method} ${body ? (JSON.parse(body) as { method: string }).method : ''} ${response.status}`);
+      return response;
+    },
     announce: false,
   });
   const listed = await tools.listTools();
@@ -138,4 +146,12 @@ test('the McpToolSource the chat builds lists the tools and calls them through t
   const levels = await tools.callTool('get_gex_levels', { symbol: 'SOL' });
   assert.equal(typeof levels, 'string');
   assert.equal(JSON.parse(levels as string).regime, 'negative');
+  // The 2026-07-28 revision: the client finds the server, lists its tools and calls one. A server of the 2025
+  // revisions takes six requests for the same, two of them refused.
+  assert.deepEqual(seen, ['POST server/discover 200', 'POST tools/list 200', 'POST tools/call 200']);
+
+  // The next question reads the list the client kept, and costs the one request of its tool call.
+  assert.equal((await tools.listTools()).length, 4);
+  await tools.callTool('get_methodology', {});
+  assert.deepEqual(seen.slice(3), ['POST tools/call 200']);
 });
