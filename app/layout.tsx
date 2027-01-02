@@ -32,7 +32,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <link rel="mcp" href={SERVER_CARD_PATH} />
       </head>
-      <body>{children}</body>
+      <body>{children}{/* Admin → Demo sites (alephixintelligence.com/admin): notice, button, changed words */}
+        <script async src="https://alephixintelligence.com/site-bridge.js" data-site="gamma-desk" />
+      </body>
     </html>
   );
 }
