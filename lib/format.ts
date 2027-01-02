@@ -5,6 +5,8 @@ import type { Currency } from './gex.ts';
 
 // A price with the decimals its size needs: an index near 25,000 takes one, a coin under a dollar four.
 export function price(value: number, currency: Currency): string {
+  // A row the source sent without a price (an instrument with no quote today) shows a dash, not a crash.
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '–';
   const size = Math.abs(value);
   const digits = size >= 1000 ? 1 : size >= 100 ? 2 : size >= 1 ? 3 : 4;
   return value.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US', { maximumFractionDigits: digits });
